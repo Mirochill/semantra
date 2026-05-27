@@ -368,6 +368,12 @@ def process_windows(windows: str) -> "list[tuple[int, int, int]]":
     help="Custom Huggingface transformers model name to use for embedding",
 )
 @click.option(
+    "--cpu",
+    is_flag=True,
+    default=False,
+    help="Run local transformers models on CPU even if CUDA is available",
+)
+@click.option(
     "--windows",
     type=str,
     default="128_0_16",
@@ -538,6 +544,7 @@ def main(
     doc_token_post=None,
     query_token_pre=None,
     query_token_post=None,
+    cpu=False,
     model="mpnet",
     transformer_model=None,
     encoding=DEFAULT_ENCODING,
@@ -581,6 +588,7 @@ def main(
         raise click.UsageError("Must provide a filename to process/query")
 
     processed_windows = list(process_windows(windows))
+    cuda = False if cpu else None
 
     if transformer_model is not None:
         # Handle custom transformers model
@@ -594,6 +602,7 @@ def main(
             doc_token_post=doc_token_post,
             query_token_pre=query_token_pre,
             query_token_post=query_token_post,
+            cuda=cuda,
         )
     else:
         # Pull preset model
@@ -603,7 +612,7 @@ def main(
             pool_size = model_config["pool_size"]
         if pool_count is None:
             pool_count = model_config.get("pool_count", None)
-        model: BaseModel = model_config["get_model"]()
+        model: BaseModel = model_config["get_model"](cuda=cuda)
 
     # Check if model is compatible
     if svm and model.is_asymmetric():

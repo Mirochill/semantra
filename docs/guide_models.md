@@ -2,6 +2,12 @@
 
 Semantra comes with a few preset models along with the ability to run almost any custom [Hugging Face](https://huggingface.co/) [transformers](https://huggingface.co/docs/transformers/index) model. If your computer has a compatible GPU (graphics processing unit, often found in video cards), Semantra will leverage it via [PyTorch](https://pytorch.org/) to dramatically speed up computation.
 
+If PyTorch detects a CUDA device that is incompatible with the installed PyTorch build, you can force local transformers models to run on CPU with `--cpu`:
+
+```sh
+semantra --cpu <documents>
+```
+
 ## Using preset models
 
 The models Semantra comes with out-of-the-box include:

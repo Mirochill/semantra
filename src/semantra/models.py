@@ -317,7 +317,7 @@ models = {
         "cost_per_token": 0.0004 / 1000,
         "pool_size": 50000,
         "pool_count": 2000,
-        "get_model": lambda: OpenAIModel(
+        "get_model": lambda cuda=None: OpenAIModel(
             model_name="text-embedding-ada-002",
             num_dimensions=1536,
             tokenizer_name="cl100k_base",
@@ -326,35 +326,43 @@ models = {
     "minilm": {
         "cost_per_token": None,
         "pool_size": 50000,
-        "get_model": lambda: TransformerModel(model_name=minilm_model_name),
+        "get_model": lambda cuda=None: TransformerModel(
+            model_name=minilm_model_name,
+            cuda=cuda,
+        ),
     },
     "mpnet": {
         "cost_per_token": None,
         "pool_size": 15000,
-        "get_model": lambda: TransformerModel(model_name=mpnet_model_name),
+        "get_model": lambda cuda=None: TransformerModel(
+            model_name=mpnet_model_name,
+            cuda=cuda,
+        ),
     },
     "sgpt": {
         "cost_per_token": None,
         "pool_size": 10000,
-        "get_model": lambda: TransformerModel(
+        "get_model": lambda cuda=None: TransformerModel(
             model_name=sgpt_model_name,
             query_token_pre="[",
             query_token_post="]",
             doc_token_pre="{",
             doc_token_post="}",
             asymmetric=True,
+            cuda=cuda,
         ),
     },
     "sgpt-1.3B": {
         "cost_per_token": None,
         "pool_size": 1000,
-        "get_model": lambda: TransformerModel(
+        "get_model": lambda cuda=None: TransformerModel(
             model_name=sgpt_1_3B_model_name,
             query_token_pre="[",
             query_token_post="]",
             doc_token_pre="{",
             doc_token_post="}",
             asymmetric=True,
+            cuda=cuda,
         ),
     },
 }
