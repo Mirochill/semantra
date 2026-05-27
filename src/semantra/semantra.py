@@ -12,6 +12,7 @@ from flask import Flask, jsonify, make_response, request, send_file, send_from_d
 from tqdm import tqdm
 
 from .models import BaseModel, TransformerModel, as_numpy, models
+from .office import get_office_content
 from .pdf import get_pdf_content
 from .util import (
     HASH_LENGTH,
@@ -48,6 +49,8 @@ class Content:
 def get_text_content(md5, filename, semantra_dir, force, silent, encoding):
     if filename.endswith(".pdf"):
         return get_pdf_content(md5, filename, semantra_dir, force, silent)
+    if filename.endswith((".docx", ".pptx")):
+        return get_office_content(filename)
 
     with open(filename, "r", encoding=encoding, errors="ignore") as f:
         rawtext = f.read()

@@ -54,6 +54,7 @@ pip install semantra
 ## Usage
 
 Semantra operates on collections of documents — text or PDF files — stored on your local computer.
+Word `.docx` and PowerPoint `.pptx` files can also be indexed as extracted text.
 
 At its simplest, you can run Semantra over a single document by running:
 
