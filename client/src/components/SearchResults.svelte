@@ -34,6 +34,8 @@
   }
 
   function getScore(searchResults: SearchResult[]): number {
+    if (searchResults.length === 0) return 0;
+
     let total = 0;
     for (const searchResult of searchResults) {
       total += searchResult.distance;

@@ -148,10 +148,11 @@ def get_offsets(doc_size, windows):
         else:
             x = rewind
 
-        while x < doc_size:
-            x -= rewind
-            sub_offsets.append([x, min(x + size, doc_size)])
-            num_tokens += min(x + size, doc_size) - x
+        while x < doc_size or (doc_size > 0 and len(sub_offsets) == 0):
+            x = max(0, x - rewind)
+            end = min(x + size, doc_size)
+            sub_offsets.append([x, end])
+            num_tokens += end - x
             x += size
 
         offsets.append(sub_offsets)
@@ -161,12 +162,20 @@ def get_offsets(doc_size, windows):
 
 def sort_results(results, reverse):
     # Get average distance per result
-    avg_distances = []
+    scored_results = []
     for result in results:
-        avg_distances.append(np.mean([item["distance"] for item in result[1]]))
+        distances = [item["distance"] for item in result[1]]
+        if len(distances) == 0:
+            continue
+        scored_results.append((np.mean(distances), result))
 
     # Sort results by average distance
     return {
-        "results": [x for _, x in sorted(zip(avg_distances, results), reverse=reverse)],
+        "results": [
+            result
+            for _, result in sorted(
+                scored_results, key=lambda scored: scored[0], reverse=reverse
+            )
+        ],
         "sort": "desc" if reverse else "asc",
     }

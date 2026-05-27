@@ -54,6 +54,21 @@ def get_text_content(md5, filename, semantra_dir, force, silent, encoding):
         return Content(rawtext, filename)
 
 
+def filter_empty_offsets(offsets, text_chunks):
+    return [
+        [
+            offset
+            for offset in sub_offsets
+            if len(join_text_chunks(text_chunks[offset[0] : offset[1]])) > 0
+        ]
+        for sub_offsets in offsets
+    ]
+
+
+def count_offset_tokens(offsets):
+    return sum(end - start for sub_offsets in offsets for start, end in sub_offsets)
+
+
 TRANSFORMER_POOL_DEFAULT = 15000
 
 
@@ -172,6 +187,8 @@ def process(
         offsets,
         num_embedding_tokens,
     ) = get_offsets(num_tokens, windows)
+    offsets = filter_empty_offsets(offsets, text_chunks)
+    num_embedding_tokens = count_offset_tokens(offsets)
 
     # Full config contains additional details
     full_config = {
@@ -694,6 +711,8 @@ def main(
 
         results = []
         for doc in documents.values():
+            if doc.num_embeddings == 0:
+                continue
             embeddings = doc.embeddings
 
             # Get kNN with cosine similarity
@@ -734,6 +753,8 @@ def main(
         embedding = model.embed_queries_and_preferences(queries, preferences, documents)
         results = []
         for doc in documents.values():
+            if doc.num_embeddings == 0:
+                continue
             embeddings = doc.embeddings
 
             x = np.concatenate([embeddings, embedding[None, ...]])
@@ -786,6 +807,8 @@ def main(
 
         results = []
         for doc in documents.values():
+            if doc.num_embeddings == 0:
+                continue
             embedding_db = doc.embedding_db
             text_chunks = doc.text_chunks
             offsets = doc.offsets[0]
