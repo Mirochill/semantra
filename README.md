@@ -53,7 +53,7 @@ pip install semantra
 
 ## Usage
 
-Semantra operates on collections of documents — text or PDF files — stored on your local computer.
+Semantra operates on collections of documents — text or PDF files, or directories containing documents — stored on your local computer.
 
 At its simplest, you can run Semantra over a single document by running:
 
@@ -65,6 +65,12 @@ You can run Semantra over multiple documents, too:
 
 ```sh
 semantra report.pdf book.txt
+```
+
+Directories are expanded recursively, so you can also run Semantra over a folder of documents:
+
+```sh
+semantra notes/
 ```
 
 Semantra will take some time to process the input documents. This is a one-time operation per document (subsequent runs over the same document collection will be near instantaneous).
@@ -116,7 +122,7 @@ Another difference is that Semantra will not necessarily find exact text matches
 ## Command-line reference
 
 ```sh
-semantra [OPTIONS] [FILENAME(S)]...
+semantra [OPTIONS] [FILENAME(S) OR DIRECTORY(S)]...
 ```
 
 ## Options

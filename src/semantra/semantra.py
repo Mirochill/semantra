@@ -54,6 +54,21 @@ def get_text_content(md5, filename, semantra_dir, force, silent, encoding):
         return Content(rawtext, filename)
 
 
+def expand_input_filenames(filenames):
+    expanded_filenames = []
+    for filename in filenames:
+        if os.path.isdir(filename):
+            for root, dirnames, child_filenames in os.walk(filename):
+                dirnames.sort()
+                for child_filename in sorted(child_filenames):
+                    child_path = os.path.join(root, child_filename)
+                    if os.path.isfile(child_path):
+                        expanded_filenames.append(child_path)
+        else:
+            expanded_filenames.append(filename)
+    return tuple(expanded_filenames)
+
+
 TRANSFORMER_POOL_DEFAULT = 15000
 
 
@@ -579,6 +594,10 @@ def main(
 
     if filename is None or len(filename) == 0:
         raise click.UsageError("Must provide a filename to process/query")
+
+    filename = expand_input_filenames(filename)
+    if len(filename) == 0:
+        raise click.UsageError("No files found to process/query")
 
     processed_windows = list(process_windows(windows))
 
